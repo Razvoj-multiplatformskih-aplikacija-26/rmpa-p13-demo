@@ -24,6 +24,31 @@ Primer je rezervacija stola u restoranu. Isti kôd se proverava na VM-u, u pregl
 
 Testovi sa oznakom `demo` namerno padaju na nekoj meti ili nekom sistemu, a glavni CI ih preskače. Golden testovi imaju oznaku `golden`.
 
+Doslovni izlazi svih merenja, sa datumom, sistemom i komandom, nalaze se u `outputs.md`.
+
+## Rezultati
+
+Lokalno: MacBook Pro (Apple M5 Pro), 19. 12. 2026. GitHub Actions: run-ovi `demo-os` 50523689674 i 50524496705, oba sa istim ishodom.
+
+| Test | ubuntu-latest | windows-latest | macos-latest |
+|---|---|---|---|
+| `defaultTargetPlatform` u `flutter test` | android | android | android |
+| cilj 48 × 48, bez varijante | prolazi | prolazi | prolazi |
+| cilj 48 × 48, varijanta Windows (dugme 32 visoko) | pada | pada | pada |
+| cilj po platformi (24 × 24 na desktopu), varijanta Windows | prolazi | prolazi | prolazi |
+| `Platform.isWindows`, varijanta Windows | pada | prolazi | pada |
+| golden sa fontom Ahem, slika sa macOS-a | pada, 0,24 % (1173 px) | pada, 0,24 % (1173 px) | pada, 2 px |
+| golden sa fontom Roboto, slika sa macOS-a | pada, 0,22 % (1049 px) | pada, 0,20 % (952 px) | pada, 66 px |
+| uvećan tekst 2,0 | pada, preliv 92 px | pada, preliv 92 px | pada, preliv 92 px |
+
+| Zajednički kôd | VM | Chrome, dart2js | Chrome, dart2wasm |
+|---|---|---|---|
+| primeri | prolaze | prolaze | prolaze |
+| svojstvo: id sa servera se vraća isti (1000 slučajeva) | prolazi | pada; smanjeno na 30000000000000005 → 30000000000000004 | prolazi |
+| svojstvo: najviše jedna rezervacija po stolu i terminu | pada; smanjeno na 6 koraka (dvostruko otkazivanje) | isto | isto |
+
+Test zavisan od redosleda pada za 69 od 100 semena (`--test-randomize-ordering-seed` od 1 do 100). Ugovor klijenta 1.4 pada („nedostaje polje "termin"“), a ugovori 2.0 i veba prolaze. PICT: pun proizvod 192 konfiguracije, svi parovi u 12, sve trojke u 37.
+
 Potrebni su Flutter 3.47.6 (Dart 3.13.5), Google Chrome, za Android emulator API 34, a za matricu PICT 3.7.4 i Python 3.
 
 ## Zajednički kôd na tri mete
