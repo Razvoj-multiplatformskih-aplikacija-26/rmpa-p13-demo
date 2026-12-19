@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  zajednicki-kod:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rezervacije
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.6
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: VM
+        run: dart test -x demo -p vm
+      - name: Chrome, dart2js
+        run: dart test -x demo -p chrome
+      - name: Chrome, dart2wasm
+        run: dart test -x demo -p chrome -c dart2wasm
+
+  ekrani:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: testovi_demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.6
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: widget testovi
+        run: flutter test -x "demo || golden"

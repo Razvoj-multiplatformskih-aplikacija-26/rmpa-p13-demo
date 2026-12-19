@@ -1,0 +1,86 @@
+# Demo: testiranje multiplatformskog sistema
+
+Materijal za predmet **Razvoj multiplatformskih aplikacija** (Softversko inženjerstvo, IV godina, Računarski fakultet). Prati Predavanje 13, „Testiranje multiplatformskog sistema“.
+
+Predavači: Luka Petrović (lpetrovic@raf.rs), Nikola Paunović (npaunovic@raf.rs).
+
+Primer je rezervacija stola u restoranu. Isti kôd se proverava na VM-u, u pregledaču (dart2js i dart2wasm), na macOS-u, na Android emulatoru i na GitHub Actions runner-ima za Linux, Windows i macOS.
+
+- `rezervacije/`: pravila rezervacije i JSON, čist Dart.
+  - `test/primeri_test.dart`: testovi sa primerima;
+  - `test/svojstvo_test.dart` i `test/raspored_test.dart`: testovi svojstava (property-based) sa semenom i smanjivanjem kontraprimera;
+  - `test/redosled_test.dart`: test koji zavisi od redosleda.
+- `ugovori/`: šta svaka podržana verzija klijenta očekuje od servera (ugovor potrošača).
+- `server/`: odgovor servera i test koji proverava sve ugovore iz `ugovori/`.
+- `testovi_demo/`: Flutter ekran rezervacije za Android, macOS i veb.
+  - `test/velicina_cilja_test.dart`: veličina cilja dodira, bez varijante i kao Windows;
+  - `test/platforma_test.dart`: platforma u testu i grana sa `Platform.isWindows`;
+  - `test/golden_test.dart`: isti golden sa fontom Ahem i sa fontom Roboto;
+  - `test/uvecan_tekst_test.dart`: uvećan tekst kao varijanta testa;
+  - `integration_test/tok_test.dart`: ceo tok potvrde na pravoj meti.
+- `matrica/`: model CI matrice za PICT i skripta koja proverava da su pokriveni svi parovi.
+- `.github/workflows/ci.yml`: testovi koji moraju da prođu na svakoj izmeni.
+- `.github/workflows/demo-os.yml`: isti testovi na `ubuntu-latest`, `windows-latest` i `macos-latest`, pokreće se ručno.
+
+Testovi sa oznakom `demo` namerno padaju na nekoj meti ili nekom sistemu, a glavni CI ih preskače. Golden testovi imaju oznaku `golden`.
+
+Potrebni su Flutter 3.47.6 (Dart 3.13.5), Google Chrome, za Android emulator API 34, a za matricu PICT 3.7.4 i Python 3.
+
+## Zajednički kôd na tri mete
+
+```sh
+cd rezervacije
+dart pub get
+dart test -x demo -p vm
+dart test -t demo -p vm
+dart test -t demo -p chrome
+dart test -t demo -p chrome -c dart2wasm
+```
+
+## Zavisnost od redosleda
+
+```sh
+cd rezervacije
+dart test --test-randomize-ordering-seed=2 test/redosled_test.dart
+for s in $(seq 1 100); do dart test --test-randomize-ordering-seed=$s test/redosled_test.dart > /dev/null 2>&1 || echo "pada: $s"; done
+```
+
+## Ugovori potrošača
+
+```sh
+cd server
+dart pub get
+dart test
+```
+
+## Ekran po platformi
+
+```sh
+cd testovi_demo
+flutter test -x "demo || golden"
+flutter test -t demo
+flutter test --update-goldens test/golden_test.dart
+```
+
+Golden slike u `test/goldens/` napravljene su na macOS-u. Na drugom sistemu `flutter test` u `test/failures/` ostavlja sliku razlike.
+
+## Integracioni test na tri mete
+
+```sh
+cd testovi_demo
+flutter test integration_test/tok_test.dart -d macos
+chromedriver --port=4444 &
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tok_test.dart -d web-server
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/tok_test.dart -d emulator-5554
+```
+
+## Matrica
+
+```sh
+cd matrica
+pict model.txt /r:13 > parovi.tsv
+pict model.txt /o:3 /r:13 > trojke.tsv
+python3 proveri.py model.txt parovi.tsv 2
+python3 proveri.py model.txt trojke.tsv 3
+python3 proveri.py model.txt parovi.tsv 3
+```

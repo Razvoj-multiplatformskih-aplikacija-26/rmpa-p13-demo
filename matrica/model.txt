@@ -1,0 +1,6 @@
+Platforma:  Android, iOS, macOS, Windows, Linux, veb
+Verzija:    najstarija, najnovija
+Ekran:      mali, veliki
+Jezik:      srpski, engleski
+Tekst:      1.0, 2.0
+Tema:       svetla, tamna

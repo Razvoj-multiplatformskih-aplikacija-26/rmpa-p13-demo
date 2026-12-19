@@ -1,0 +1,53 @@
+name: demo-os
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testovi:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: testovi_demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.6
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: platforma u testu
+        continue-on-error: true
+        run: flutter test test/platforma_test.dart --name "^platforma u testu"
+      - name: cilj 48 x 48, bez varijante
+        continue-on-error: true
+        run: flutter test test/velicina_cilja_test.dart --name "^dugmad imaju cilj"
+      - name: cilj 48 x 48, varijanta Windows
+        continue-on-error: true
+        run: flutter test test/velicina_cilja_test.dart --name "^kao Windows: dugmad"
+      - name: cilj po platformi, varijanta Windows
+        continue-on-error: true
+        run: flutter test test/velicina_cilja_test.dart --name "^cilj po platformi"
+      - name: Platform.isWindows, varijanta Windows
+        continue-on-error: true
+        run: flutter test test/platforma_test.dart --name "^kao Windows: potvrda"
+      - name: golden, Ahem
+        continue-on-error: true
+        run: flutter test test/golden_test.dart --name "Ahem"
+      - name: golden, Roboto
+        continue-on-error: true
+        run: flutter test test/golden_test.dart --name "Roboto"
+      - name: uvecan tekst
+        continue-on-error: true
+        run: flutter test test/uvecan_tekst_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: razlike-${{ matrix.os }}
+          path: testovi_demo/test/failures/
+          if-no-files-found: ignore

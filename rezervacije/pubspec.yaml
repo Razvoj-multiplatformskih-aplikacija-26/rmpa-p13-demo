@@ -1,0 +1,7 @@
+name: rezervacije
+description: Pravila rezervacije i JSON, za testove na VM-u, u JS-u i u Wasm-u.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dev_dependencies:
+  test: ^1.34.0

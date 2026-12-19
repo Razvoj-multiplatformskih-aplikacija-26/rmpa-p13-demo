@@ -1,0 +1,5 @@
+{
+  "potrosac": "Android i iOS 1.4",
+  "zahtev": "GET /rezervacije/42",
+  "odgovor": {"id": 42, "sto": 4, "termin": "2026-12-25T19:00"}
+}
