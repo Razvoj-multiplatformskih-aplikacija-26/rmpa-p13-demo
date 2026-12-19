@@ -29,13 +29,13 @@ jobs:
         run: flutter test test/velicina_cilja_test.dart --name "^dugmad imaju cilj"
       - name: cilj 48 x 48, varijanta Windows
         continue-on-error: true
-        run: flutter test test/velicina_cilja_test.dart --name "^kao Windows: dugmad"
+        run: 'flutter test test/velicina_cilja_test.dart --name "^kao Windows: dugmad"'
       - name: cilj po platformi, varijanta Windows
         continue-on-error: true
         run: flutter test test/velicina_cilja_test.dart --name "^cilj po platformi"
       - name: Platform.isWindows, varijanta Windows
         continue-on-error: true
-        run: flutter test test/platforma_test.dart --name "^kao Windows: potvrda"
+        run: 'flutter test test/platforma_test.dart --name "^kao Windows: potvrda"'
       - name: golden, Ahem
         continue-on-error: true
         run: flutter test test/golden_test.dart --name "Ahem"
