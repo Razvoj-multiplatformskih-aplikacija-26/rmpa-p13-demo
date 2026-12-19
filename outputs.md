@@ -445,3 +445,103 @@ macos ahem: slika 800x600, okvir razlike (146, 302, 158, 303), piksela 2, najve�
 macos roboto: slika 800x600, okvir razlike (146, 295, 658, 305), piksela 64, najveća razlika kanala 24
 Komparator (flutter_test/lib/src/_goldens_io.dart:237–262): piksel se broji ako je zbir razlika R, G, B i A različit od 0; „if (pixelDiffCount > 0)“ vraća passed: false. Prag ne postoji.
 ```
+
+## M7b · isti testovi sa setUp (svaki test pravi svoj raspored)
+
+```
+$ for s in 1..100: dart test --test-randomize-ordering-seed=$s test/redosled_ispravljen_test.dart
+ispravljen, semena 1..100, pada: 0
+```
+
+## M8b · ista kartica sa fontom Ahem, širina 360, uvećanje 1,0 (lokalno)
+
+```
+$ flutter test test/ahem_sirina_test.dart
+A RenderFlex overflowed by 144 pixels on the right.
+00:00 +0 -1: Some tests failed.
+Isti ekran sa fontom Roboto (M8, uvećanje 1,0) ne preliva.
+```
+
+## M6b i M10b · ista trajanja, 10 pokretanja (lokalno, toplo: build u kešu, emulator i chromedriver rade)
+
+Komanda se meri cela, sa prevođenjem; jedan red po pokretanju (Python time.perf_counter). Zajednički kôd: 6 testova (3 primera i 3 iz redosled_ispravljen_test.dart); widget: 3 testa.
+
+```
+dart test -x demo -p vm (1): 0.82 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (2): 0.67 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (3): 0.69 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (4): 0.64 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (5): 0.66 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (6): 0.70 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (7): 0.65 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (8): 0.64 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (9): 0.68 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p vm (10): 0.72 s, izlaz 0, +6: All tests passed!
+== dart test -x demo -p vm: medijana 0.67 s, najmanje 0.64, najviše 0.82, n=10
+dart test -x demo -p chrome (1): 2.86 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (2): 2.64 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (3): 2.68 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (4): 2.74 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (5): 2.75 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (6): 2.69 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (7): 2.62 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (8): 2.59 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (9): 2.57 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome (10): 2.57 s, izlaz 0, +6: All tests passed!
+== dart test -x demo -p chrome: medijana 2.66 s, najmanje 2.57, najviše 2.86, n=10
+dart test -x demo -p chrome -c dart2wasm (1): 2.02 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (2): 2.00 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (3): 1.98 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (4): 1.99 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (5): 2.01 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (6): 2.00 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (7): 2.61 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (8): 2.04 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (9): 2.02 s, izlaz 0, +6: All tests passed!
+dart test -x demo -p chrome -c dart2wasm (10): 2.02 s, izlaz 0, +6: All tests passed!
+== dart test -x demo -p chrome -c dart2wasm: medijana 2.01 s, najmanje 1.98, najviše 2.61, n=10
+flutter test -x "demo || golden" (1): 2.51 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (2): 1.85 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (3): 1.86 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (4): 1.89 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (5): 1.85 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (6): 1.86 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (7): 1.77 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (8): 2.04 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (9): 1.85 s, izlaz 0, 00:00 +3: All tests passed!
+flutter test -x "demo || golden" (10): 1.83 s, izlaz 0, 00:00 +3: All tests passed!
+== flutter test -x "demo || golden": medijana 1.86 s, najmanje 1.77, najviše 2.51, n=10
+flutter test integration_test/tok_test.dart -d macos (1): 16.97 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (2): 14.53 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (3): 14.50 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (4): 15.13 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (5): 17.09 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (6): 13.39 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (7): 13.92 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (8): 14.46 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (9): 14.73 s, izlaz 0, 00:00 +1: All tests passed!
+flutter test integration_test/tok_test.dart -d macos (10): 14.01 s, izlaz 0, 00:00 +1: All tests passed!
+== flutter test integration_test/tok_test.dart -d macos: medijana 14.51 s, najmanje 13.39, najviše 17.09, n=10
+flutter drive … -d web-server (chromedriver --port=4444) (1): 14.32 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (2): 14.49 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (3): 14.40 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (4): 14.82 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (5): 14.11 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (6): 17.38 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (7): 13.99 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (8): 13.95 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (9): 13.98 s, izlaz 0, All tests passed.
+flutter drive … -d web-server (chromedriver --port=4444) (10): 13.86 s, izlaz 0, All tests passed.
+== flutter drive … -d web-server (chromedriver --port=4444): medijana 14.22 s, najmanje 13.86, najviše 17.38, n=10
+flutter drive … -d emulator-5580 (1): 9.01 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (2): 8.98 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (3): 7.54 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (4): 7.92 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (5): 9.60 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (6): 9.35 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (7): 9.20 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (8): 9.29 s, izlaz 0, I/flutter (10717): 00:01 +2: All tests passed!
+flutter drive … -d emulator-5580 (9): 8.38 s, izlaz 0, All tests passed.
+flutter drive … -d emulator-5580 (10): 8.13 s, izlaz 0, All tests passed.
+== flutter drive … -d emulator-5580: medijana 8.99 s, najmanje 7.54, najviše 9.60, n=10
+```

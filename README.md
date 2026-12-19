@@ -9,13 +9,15 @@ Primer je rezervacija stola u restoranu. Isti kôd se proverava na VM-u, u pregl
 - `rezervacije/`: pravila rezervacije i JSON, čist Dart.
   - `test/primeri_test.dart`: testovi sa primerima;
   - `test/svojstvo_test.dart` i `test/raspored_test.dart`: testovi svojstava (property-based) sa semenom i smanjivanjem kontraprimera;
-  - `test/redosled_test.dart`: test koji zavisi od redosleda.
+  - `test/redosled_test.dart`: test koji zavisi od redosleda;
+  - `test/redosled_ispravljen_test.dart`: isti testovi, svaki sa svojim rasporedom (`setUp`).
 - `ugovori/`: šta svaka podržana verzija klijenta očekuje od servera (ugovor potrošača).
 - `server/`: odgovor servera i test koji proverava sve ugovore iz `ugovori/`.
 - `testovi_demo/`: Flutter ekran rezervacije za Android, macOS i veb.
   - `test/velicina_cilja_test.dart`: veličina cilja dodira, bez varijante i kao Windows;
   - `test/platforma_test.dart`: platforma u testu i grana sa `Platform.isWindows`;
   - `test/golden_test.dart`: isti golden sa fontom Ahem i sa fontom Roboto;
+  - `test/ahem_sirina_test.dart`: ista kartica sa fontom Ahem na ekranu širokom 360;
   - `test/uvecan_tekst_test.dart`: uvećan tekst kao varijanta testa;
   - `integration_test/tok_test.dart`: ceo tok potvrde na pravoj meti.
 - `matrica/`: model CI matrice za PICT i skripta koja proverava da su pokriveni svi parovi.
@@ -47,7 +49,7 @@ Lokalno: MacBook Pro (Apple M5 Pro), 19. 12. 2026. GitHub Actions: run-ovi `demo
 | svojstvo: id sa servera se vraća isti (1000 slučajeva) | prolazi | pada; smanjeno na 30000000000000005 → 30000000000000004 | prolazi |
 | svojstvo: najviše jedna rezervacija po stolu i terminu | pada; smanjeno na 6 koraka (dvostruko otkazivanje) | isto | isto |
 
-Test zavisan od redosleda pada za 69 od 100 semena (`--test-randomize-ordering-seed` od 1 do 100). Ugovor klijenta 1.4 pada („nedostaje polje "termin"“), a ugovori 2.0 i veba prolaze. PICT: pun proizvod 192 konfiguracije, svi parovi u 12, sve trojke u 37.
+Test zavisan od redosleda pada za 69 od 100 semena (`--test-randomize-ordering-seed` od 1 do 100), a ispravljen sa `setUp` za 0 od 100. Ugovor klijenta 1.4 pada („nedostaje polje "termin"“), a ugovori 2.0 i veba prolaze. PICT: pun proizvod 192 konfiguracije, svi parovi u 12, sve trojke u 37.
 
 Potrebni su Flutter 3.47.6 (Dart 3.13.5), Google Chrome, za Android emulator API 34, a za matricu PICT 3.7.4 i Python 3.
 
@@ -67,6 +69,7 @@ dart test -t demo -p chrome -c dart2wasm
 ```sh
 cd rezervacije
 dart test --test-randomize-ordering-seed=2 test/redosled_test.dart
+dart test --test-randomize-ordering-seed=2 test/redosled_ispravljen_test.dart
 for s in $(seq 1 100); do dart test --test-randomize-ordering-seed=$s test/redosled_test.dart > /dev/null 2>&1 || echo "pada: $s"; done
 ```
 
