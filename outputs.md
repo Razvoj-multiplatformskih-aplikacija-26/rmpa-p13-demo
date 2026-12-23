@@ -49,6 +49,7 @@ $ dart test -t demo -p chrome -c dart2wasm test/svojstvo_test.dart test/raspored
 
 ```
 $ dart test   (u server/)
++1 -1: test/ugovori_test.dart: ugovor: Android i iOS 1.4 [E]
   Expected: true
     Actual: <false>
   nedostaje polje "termin"
@@ -544,4 +545,111 @@ flutter drive … -d emulator-5580 (8): 9.29 s, izlaz 0, I/flutter (10717): 00:0
 flutter drive … -d emulator-5580 (9): 8.38 s, izlaz 0, All tests passed.
 flutter drive … -d emulator-5580 (10): 8.13 s, izlaz 0, All tests passed.
 == flutter drive … -d emulator-5580: medijana 8.99 s, najmanje 7.54, najviše 9.60, n=10
+```
+
+## M5c · koji font crta flutter test (lokalno, 19. 12. 2026, MacBook Pro, Flutter 3.47.6)
+
+Privremeni test u `testovi_demo/test/` (posle merenja obrisan): `TextPainter` sa slovom „A“, `fontSize: 100`, osnovna linija (`computeDistanceToActualBaseline`).
+
+```
+00:00 +0: font testa
+fontFamily: null -> osnovna linija 75.0
+fontFamily: Roboto -> osnovna linija 75.0
+fontFamily: FlutterTest -> osnovna linija 75.0
+fontFamily: Ahem -> osnovna linija 80.00030517578125
+00:00 +1: All tests passed!
+```
+
+Bez zadate porodice i sa neučitanim „Roboto“ crta se FlutterTest (ascent 0,75 em), ne Ahem (0,8 em). Golden i preliv iz M5 i M8 izmereni su tim fontom; u izlazima do 19. 12. 2026. isti testovi i fajlovi nose stari naziv „Ahem“ (`kartica_ahem.png`, `ahem_sirina_test.dart`), a sada se zovu `kartica_flutter_test.png` i `sirina_test.dart`.
+
+## M11 · ručni mutanti u paketu rezervacija (lokalno, 23. 12. 2026, MacBook Pro, Dart 3.13.5)
+
+Skripta `mutanti/mutanti.py` kopira `rezervacije` u radni direktorijum, ugradi ispravku sa slajda „Svojstvo niza operacija“ (`otkazi` traži ključ u `_aktivne`) kao ispravan kôd, pa za svaki mutant zameni jedan red i pokrene `dart test -p vm` za svaki fajl testova. Test „ubija“ mutanta kada padne.
+
+Prvo pokretanje, testovi `test/primeri_test.dart` (3 primera) i `test/raspored_test.dart` (svojstvo, 1000 nizova, seme 13):
+
+```
+$ python3 mutanti/mutanti.py /tmp/mut1
+ispravljen kôd: primeri prolazi, svojstvo prolazi
+mutant 1 (bez provere zauzetog stola): ubio ga je: primeri, svojstvo
+mutant 2 (id počinje od 2): ubio ga je: primeri
+mutant 3 (otkazivanje ne oslobađa sto): ubio ga je: primeri
+mutant 4 (otkazivanje traži i među otkazanim): ubio ga je: svojstvo
+mutant 5 (otkazana ostaje aktivna): ubio ga je: svojstvo
+mutant 6 (termin se ne gleda): preživeo
+ubijeno 5 od 6
+python3 mutanti/mutanti.py  9.36s user 4.70s system 32% cpu 42.867 total
+```
+
+Mutanti (jedan red u `lib/src/raspored.dart`):
+
+| # | Original | Mutant |
+|---|---|---|
+| 1 | `if (!_zauzeto.add(kljuc)) return null;` | `_zauzeto.add(kljuc);` |
+| 2 | `final id = _sledeciId++;` | `final id = ++_sledeciId;` |
+| 3 | `_zauzeto.remove(kljuc);` | red obrisan |
+| 4 | `final kljuc = _aktivne[id];` | `final kljuc = _sve[id];` (greška iz M1, slučaj 424) |
+| 5 | `_aktivne.remove(id);` | red obrisan |
+| 6 | `final kljuc = 'sto $sto, $termin';` | `final kljuc = 'sto $sto';` |
+
+Posle dodatog primera `test/termin_test.dart` („isti sto se daje u drugom terminu“: `rezervisi(1, '19:00')` je 1, `rezervisi(1, '21:00')` je 2):
+
+```
+$ dart test -p vm test/termin_test.dart
++1: All tests passed!
+$ python3 mutanti/mutanti.py /tmp/mut2
+ispravljen kôd: primeri prolazi, svojstvo prolazi, primer: isti sto u drugom terminu prolazi
+mutant 1 (bez provere zauzetog stola): ubio ga je: primeri, svojstvo
+mutant 2 (id počinje od 2): ubio ga je: primeri, primer: isti sto u drugom terminu
+mutant 3 (otkazivanje ne oslobađa sto): ubio ga je: primeri
+mutant 4 (otkazivanje traži i među otkazanim): ubio ga je: svojstvo
+mutant 5 (otkazana ostaje aktivna): ubio ga je: svojstvo
+mutant 6 (termin se ne gleda): ubio ga je: primer: isti sto u drugom terminu
+ubijeno 6 od 6
+python3 mutanti/mutanti.py  12.77s user 5.39s system 52% cpu 34.305 total
+```
+
+## M13 · test arhitekture: dart:io samo u lib/platforma/ (lokalno, 23. 12. 2026, MacBook Pro, Flutter 3.47.6)
+
+Test `testovi_demo/test/arhitektura_test.dart` (oznaka `demo`) čita svaki fajl u `lib/` van `lib/platforma/` i traži red koji počinje sa `import 'dart:io'`. Putanja se uzima iz `fajl.uri.path`. Izlaz ispod je iz konačne verzije testa (pokrenuto u 16:18, bez provere nastavka `.dart`, jer `lib/` ima samo `.dart` fajlove); prva verzija, sa tom proverom, dala je isti izlaz.
+
+Sadašnji kôd demoa (`lib/ekran.dart` uvozi `dart:io` zbog `Platform.isWindows`):
+
+```
+$ flutter test test/arhitektura_test.dart
+00:00 +0: arhitektura: dart:io samo u lib/platforma/
+00:00 +0 -1: arhitektura: dart:io samo u lib/platforma/ [E]
+  Expected: empty
+    Actual: ['lib/ekran.dart: import \'dart:io\' show Platform;']
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/arhitektura_test.dart 16:5                     main.<fn>
+  
+00:00 +0 -1: Some tests failed.
+```
+
+Ispravka (fajlovi u `arhitektura/ispravka/`): `lib/platforma/putanje.dart` daje `razdvajac` (`r'\'` na Windows-u, inače `/`) i jedini uvozi `dart:io`; `MestoPotvrde` dobija `razdvajac` kao parametar; test sa varijantom Windows prosleđuje `r'\'`.
+
+```
+$ flutter test test/arhitektura_test.dart test/platforma_test.dart
+00:00 +0: …/test/arhitektura_test.dart: arhitektura: dart:io samo u lib/platforma/
+00:00 +1: …/test/platforma_test.dart: platforma u testu
+defaultTargetPlatform: TargetPlatform.android
+00:00 +2: …/test/platforma_test.dart: kao Windows: potvrda se čuva u Dokumenti\Rezervacije (variant: TargetPlatform.windows)
+00:00 +3: All tests passed!
+```
+
+Isti test sa varijantom Windows pre ispravke prolazi samo na runner-u sa Windows-om (M4, GitHub Actions); posle ispravke prolazi na macOS-u.
+
+**Ponovo 23. 12. u 16:45**, test prepisan običnim petljama (`for` sa `continue`, `prekrsaji.add`), kako je na slajdu 23:
+```
+$ flutter test test/arhitektura_test.dart
+00:00 +0 -1: arhitektura: dart:io samo u lib/platforma/ [E]
+  Expected: empty
+    Actual: ['lib/ekran.dart: import \'dart:io\' show Platform;']
+…
+00:00 +0 -1: Some tests failed.
+$ flutter test test/arhitektura_test.dart test/platforma_test.dart   # sa ispravkom
+00:00 +3: All tests passed!
 ```

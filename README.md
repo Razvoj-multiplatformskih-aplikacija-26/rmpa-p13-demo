@@ -10,16 +10,20 @@ Primer je rezervacija stola u restoranu. Isti kôd se proverava na VM-u, u pregl
   - `test/primeri_test.dart`: testovi sa primerima;
   - `test/svojstvo_test.dart` i `test/raspored_test.dart`: testovi svojstava (property-based) sa semenom i smanjivanjem kontraprimera;
   - `test/redosled_test.dart`: test koji zavisi od redosleda;
-  - `test/redosled_ispravljen_test.dart`: isti testovi, svaki sa svojim rasporedom (`setUp`).
+  - `test/redosled_ispravljen_test.dart`: isti testovi, svaki sa svojim rasporedom (`setUp`);
+  - `test/termin_test.dart`: primer koji ubija mutanta 6.
+- `mutanti/mutanti.py`: pravi šest mutanata klase `Raspored` i ispisuje koji ih testovi ubijaju.
 - `ugovori/`: šta svaka podržana verzija klijenta očekuje od servera (ugovor potrošača).
 - `server/`: odgovor servera i test koji proverava sve ugovore iz `ugovori/`.
 - `testovi_demo/`: Flutter ekran rezervacije za Android, macOS i veb.
   - `test/velicina_cilja_test.dart`: veličina cilja dodira, bez varijante i kao Windows;
   - `test/platforma_test.dart`: platforma u testu i grana sa `Platform.isWindows`;
-  - `test/golden_test.dart`: isti golden sa fontom Ahem i sa fontom Roboto;
-  - `test/ahem_sirina_test.dart`: ista kartica sa fontom Ahem na ekranu širokom 360;
+  - `test/golden_test.dart`: isti golden sa fontom FlutterTest (podrazumevani font testa) i sa fontom Roboto;
+  - `test/sirina_test.dart`: ista kartica sa fontom FlutterTest na ekranu širokom 360;
+  - `test/arhitektura_test.dart`: `dart:io` sme da se uvozi samo u `lib/platforma/`; na sadašnjem kodu pada;
   - `test/uvecan_tekst_test.dart`: uvećan tekst kao varijanta testa;
   - `integration_test/tok_test.dart`: ceo tok potvrde na pravoj meti.
+- `arhitektura/ispravka/`: fajlovi koji ispravljaju `testovi_demo` tako da test arhitekture prolazi.
 - `matrica/`: model CI matrice za PICT i skripta koja proverava da su pokriveni svi parovi.
 - `.github/workflows/ci.yml`: testovi koji moraju da prođu na svakoj izmeni.
 - `.github/workflows/demo-os.yml`: isti testovi na `ubuntu-latest`, `windows-latest` i `macos-latest`, pokreće se ručno.
@@ -39,7 +43,7 @@ Lokalno: MacBook Pro (Apple M5 Pro), 19. 12. 2026. GitHub Actions: run-ovi `demo
 | cilj 48 × 48, varijanta Windows (dugme 32 visoko) | pada | pada | pada |
 | cilj po platformi (24 × 24 na desktopu), varijanta Windows | prolazi | prolazi | prolazi |
 | `Platform.isWindows`, varijanta Windows | pada | prolazi | pada |
-| golden sa fontom Ahem, slika sa macOS-a | pada, 0,24 % (1173 px) | pada, 0,24 % (1173 px) | pada, 2 px |
+| golden sa fontom FlutterTest, slika sa macOS-a | pada, 0,24 % (1173 px) | pada, 0,24 % (1173 px) | pada, 2 px |
 | golden sa fontom Roboto, slika sa macOS-a | pada, 0,22 % (1049 px) | pada, 0,20 % (952 px) | pada, 66 px |
 | uvećan tekst 2,0 | pada, preliv 92 px | pada, preliv 92 px | pada, preliv 92 px |
 
@@ -62,6 +66,14 @@ dart test -x demo -p vm
 dart test -t demo -p vm
 dart test -t demo -p chrome
 dart test -t demo -p chrome -c dart2wasm
+```
+
+## Mutanti
+
+Skripta kopira paket u zadati direktorijum i menja kopiju. Bez `termin_test.dart` testovi ubijaju 5 od 6 mutanata, a sa njim 6 od 6.
+
+```sh
+python3 mutanti/mutanti.py /tmp/mutanti
 ```
 
 ## Zavisnost od redosleda
@@ -91,6 +103,17 @@ flutter test --update-goldens test/golden_test.dart
 ```
 
 Golden slike u `test/goldens/` napravljene su na macOS-u. Na drugom sistemu `flutter test` u `test/failures/` ostavlja sliku razlike.
+
+## Test arhitekture
+
+```sh
+cd testovi_demo
+flutter test test/arhitektura_test.dart
+cp -R ../arhitektura/ispravka/ .
+flutter test test/arhitektura_test.dart test/platforma_test.dart
+```
+
+Prvo pokretanje pada zbog `lib/ekran.dart`, a posle ispravke prolaze oba fajla. `git checkout . && rm -r lib/platforma` vraća početno stanje.
 
 ## Integracioni test na tri mete
 

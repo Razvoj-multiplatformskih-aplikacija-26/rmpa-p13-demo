@@ -36,9 +36,9 @@ jobs:
       - name: Platform.isWindows, varijanta Windows
         continue-on-error: true
         run: 'flutter test test/platforma_test.dart --name "^kao Windows: potvrda"'
-      - name: golden, Ahem
+      - name: golden, FlutterTest
         continue-on-error: true
-        run: flutter test test/golden_test.dart --name "Ahem"
+        run: flutter test test/golden_test.dart --name "FlutterTest"
       - name: golden, Roboto
         continue-on-error: true
         run: flutter test test/golden_test.dart --name "Roboto"
